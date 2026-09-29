@@ -45,6 +45,7 @@
 \ProvidesPackage{eval-UCIMED}[2026/08/13 v1.0 Comandos de evaluacion UCIMED]
 
 \RequirePackage{format-UCIMED}
+\RequirePackage{tikz}   % \hojaResp@circulo: círculos de la hoja de respuestas
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %  1) Contadores de puntaje
@@ -260,6 +261,13 @@
     \vspace{2.4ex}%
   \repeat}
 
+% Círculo con la letra de una opción (hoja de respuestas). Se usa un nodo de
+% TikZ y no \framebox para que el estudiante rellene un círculo, no un cuadro.
+\newcommand{\hojaResp@circulo}[1]{%
+  \tikz[baseline=(hrc.base)]{%
+    \node[draw, circle, line width=0.4pt, inner sep=0pt,
+          minimum size=1.55em, font=\small] (hrc) {#1};}}
+
 % Fila de casillas a–e (Selección única).
 \newcommand{\hojaResp@opciones}[2]{%
   \setcounter{hojaresp@i}{0}%
@@ -269,7 +277,7 @@
     {\setcounter{hojaresp@j}{0}%
      \loop\unless\ifnum\value{hojaresp@j}=#2\relax
        \stepcounter{hojaresp@j}%
-       \framebox[1.7em]{\rule[-0.5ex]{0pt}{2.4ex}\small\alph{hojaresp@j}}%
+       \hojaResp@circulo{\alph{hojaresp@j}}%
        \hspace{0.25em}%
      \repeat}%
     \par\vspace{2.4ex}%
@@ -279,7 +287,7 @@
 % se vuelca de una sola vez, porque un \loop dentro de longtable interfiere con
 % el escaneo de la alineación.
 \newcommand{\hojaResp@fila}[1]{%
-  \multicolumn{1}{|c|}{#1} & & & \tabularnewline[2.6ex]\hline}
+  \multicolumn{1}{|c|}{#1} & & & \tabularnewline[4.6ex]\hline}
 
 \newcommand{\hojaResp@tabla}[1]{%
   \def\hojaResp@cuerpo{}%
@@ -318,7 +326,7 @@
   \noindent\textbf{Nombre:}\,\rule[-0.6ex]{0.44\textwidth}{0.4pt}\hfill
   \textbf{Carné:}\,\rule[-0.6ex]{0.22\textwidth}{0.4pt}\par
   \vspace{3mm}
-  \noindent\textit{Traslade aquí sus respuestas. Marque con una «X» la casilla
+  \noindent\textit{Traslade aquí sus respuestas. Rellene el círculo
   de la opción correcta. Sólo se califica lo consignado en esta hoja.}\par
   \vspace{4mm}
   \ifnum\numexpr#2+#3\relax=0\else
