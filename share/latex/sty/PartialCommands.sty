@@ -55,6 +55,34 @@
 }
 
 
+%==< Versiones de una misma prueba >===========================================
+% Un solo documento contiene N versiones de la prueba. La versión es un string
+% libre (p. ej. Ordinario, Reposición). Equivalente a \ifversion de
+% eval-UCIMED, pero sin tocar \setgroup: aquí el grupo es el grupo real.
+%
+%   \setversion{Ordinario}        en el preámbulo: versión que se imprime
+%                                 cuando solutions=false
+%   \ifversion{Ordinario}{ ... }  en el cuerpo: bloque de esa versión
+%
+%   solutions=false → imprime SÓLO la versión fijada con \setversion.
+%   solutions=true  → imprime TODAS las versiones seguidas, cada una en página
+%                     nueva (salvo la primera) y rotulada con su nombre.
+\newcommand{\laversion}{}
+\newcommand{\setversion}[1]{\renewcommand{\laversion}{#1}}
+\newbool{PC@firstversion}
+\booltrue{PC@firstversion}
+\newcommand{\ifversion}[2]{%
+  \ifthenelse{\boolean{solutions} \OR \equal{\laversion}{#1}}{%
+    \ifthenelse{\boolean{solutions}}{%
+      \ifbool{PC@firstversion}{\global\boolfalse{PC@firstversion}}{\newpage}%
+      \begin{center}
+        \large{\textbf{Versión: #1}}
+      \end{center}
+    }{}%
+    #2%
+  }{}%
+}
+
 \newcommand{\topics}{}
 \newcommand{\settopics}[1]{
   \renewcommand{\topics}{#1}
