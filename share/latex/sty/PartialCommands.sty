@@ -71,14 +71,26 @@
 \newcommand{\setversion}[1]{\renewcommand{\laversion}{#1}}
 \newbool{PC@firstversion}
 \booltrue{PC@firstversion}
+% Marcadores del PDF: cada versión entra como `section` y cada \question (que
+% se registra como `subsection`) queda anidada debajo. SetFormat fija
+% tocdepth=1 y hyperref lo usa como profundidad de marcadores, por eso se
+% desliga aquí con bookmarksdepth.
+\AtBeginDocument{%
+  \providecommand{\phantomsection}{}%
+  \@ifpackageloaded{hyperref}{\hypersetup{bookmarksdepth=2}}{}%
+}
+\newcommand{\PC@versionmark}[1]{%
+  \phantomsection\addcontentsline{toc}{section}{Versión: #1}%
+}
 \newcommand{\ifversion}[2]{%
   \ifthenelse{\boolean{solutions} \OR \equal{\laversion}{#1}}{%
     \ifthenelse{\boolean{solutions}}{%
       \ifbool{PC@firstversion}{\global\boolfalse{PC@firstversion}}{\newpage}%
+      \PC@versionmark{#1}%
       \begin{center}
         \large{\textbf{Versión: #1}}
       \end{center}
-    }{}%
+    }{\PC@versionmark{#1}}%
     #2%
   }{}%
 }

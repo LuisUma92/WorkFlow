@@ -76,6 +76,8 @@
   }
   \newcommand{\question}[2]{
     \ifthenelse{\boolean{test}}{
+      % Con soluciones, cada pregunta abre página (salvo la primera de la lista)
+      \ifthenelse{\boolean{solutions} \AND \value{enumi}>0}{\newpage}{}
       \item
       \addcontentsline{toc}{subsection}{Pregunta \theenumi}
       #1
