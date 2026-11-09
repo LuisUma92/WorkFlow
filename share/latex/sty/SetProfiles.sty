@@ -172,8 +172,12 @@
       \renewcommand{\classname}{Física II}
       \ucimed
     }{
+    \ifthenelse{\equal{#1}{ING-12}}{
+      \renewcommand{\classname}{Sistemas Ópticos}
+      \ucimed
+    }{
       \renewcommand{\classname}{#1}
-    } } } } } } } } } }
+    } } } } } } } } } } }
   }
 
   \newcommand{\thecycle}{0000-III}
