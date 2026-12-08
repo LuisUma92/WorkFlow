@@ -55,6 +55,89 @@
 }
 
 
+%==< Respuestas finales (glosario de respuestas) >============================
+% Guarda la respuesta final de un ejercicio (valor o frase) para listarla al
+% final del documento sin el procedimiento.
+%
+%   \finalanswer{\SI{28.0}{m/s}}       al final de la solución de \question
+%                                      o de \qpart
+%   \finalanswer[2b]{...}              rótulo propio (por omisión:
+%                                      sección.ejercicio y la letra de la parte)
+%   \collectanswers                    en el preámbulo: con solutions=false,
+%                                      la solución se procesa en silencio para
+%                                      recoger las respuestas
+%   \printanswers                      imprime la lista recogida
+%
+%   solutions=true                  → la solución sale completa y la respuesta
+%                                     se rotula al final; también se recoge.
+%   solutions=false, answerlist=true → solo enunciados; las respuestas se
+%                                     recogen y salen con \printanswers.
+%   solutions=false, answerlist=false → igual que antes: la solución no se lee.
+\newbool{answerlist}
+\boolfalse{answerlist}
+\newcommand{\PC@answerlist}{}
+\newcommand{\PC@anslabel}{}
+% Cuerpo de solución: visible, silencioso (solo recoge \finalanswer) o nada.
+% En modo silencioso se compone en una caja que se descarta: los \label y
+% \addcontentsline de dentro no llegan al .aux.
+\newcommand{\solutionbody}[1]{%
+  \ifthenelse{\boolean{solutions}}{#1}{%
+    \ifbool{answerlist}{%
+      \setbox\z@\vbox{\hsize\linewidth #1}%
+    }{}%
+  }%
+}
+\newcommand{\PC@setanslabel}{%
+  \edef\PC@anslabel{%
+    \ifnum\value{section}>\z@ \arabic{section}.\fi
+    \arabic{enumi}%
+    \ifnum\@enumdepth>\@ne \alph{enumii}\fi
+  }%
+}
+\newcommand{\finalanswer}[2][]{%
+  \ifblank{#1}{\PC@setanslabel}{\def\PC@anslabel{#1}}%
+  \def\PC@tmp##1{\g@addto@macro\PC@answerlist{\PC@answeritem{##1}{#2}}}%
+  \expandafter\PC@tmp\expandafter{\PC@anslabel}%
+  \ifthenelse{\boolean{solutions}}{%
+    \par\noindent\textbf{Respuesta:}~#2\par
+  }{}%
+}
+\newcommand{\PC@answeritem}[2]{\item[#1] #2}
+\newcommand{\answerstitle}{Respuestas}
+\newcommand{\printanswers}{%
+  \ifx\PC@answerlist\@empty\else
+    \section*{\answerstitle}%
+    \addcontentsline{toc}{section}{\answerstitle}%
+    \begin{description}
+      \PC@answerlist
+    \end{description}
+  \fi
+}
+% \collectanswers (preámbulo, documentos con SetCommands) activa answerlist y
+% reescribe \question y \qpart de SetCommands para que su solución pase por
+% \solutionbody. Es opcional porque eval-UCIMED trae su propio \question/\qpart.
+% Un documento que redefina \question después debe usar \solutionbody{#2}.
+\newcommand{\collectanswers}{%
+  \booltrue{answerlist}%
+  \renewcommand{\question}[2]{
+    \ifthenelse{\boolean{test}}{
+      \ifthenelse{\boolean{solutions} \AND \value{enumi}>0}{\newpage}{}
+      \item
+      \addcontentsline{toc}{subsection}{Pregunta \theenumi}
+      ##1
+      \solutionbody{##2}
+    }{
+    ##1\par
+    \solutionbody{##2}
+    }
+  }%
+  \renewcommand{\qpart}[2]{
+    \item
+    ##1
+    \solutionbody{\paragraph{Solución:}##2}
+  }%
+}
+
 %==< Versiones de una misma prueba >===========================================
 % Un solo documento contiene N versiones de la prueba. La versión es un string
 % libre (p. ej. Ordinario, Reposición). Equivalente a \ifversion de
